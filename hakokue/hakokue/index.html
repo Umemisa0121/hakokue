@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ハコクエ プロトタイプ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;700&family=Klee+One:wght@600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    しくみ:
+    ・画面は <section class="screen"> がひとつずつ。表示中の画面だけ class="active" がつく。
+    ・画面の絵は Illustrator から書き出した画像(images/)をそのまま使っている。
+    ・透明なボタン <button class="hotspot" data-go="画面ID"> を絵の上に重ねて、
+      押すと data-go に書いた画面へ移動する。位置は style の left/top/width/height(%) で決める。
+  -->
+  <div class="phone">
+
+    <!-- ① ミッション(巻物タブ) -->
+    <section class="screen" id="mission">
+      <img src="images/mission-bg.png" alt="">
+      <span class="exp-pill">3 EXP</span>
+      <div id="mission-list"></div> <!-- 巻物は script.js で並べる -->
+      <!-- ミッション登録:＋を押すと出る。後ろはぼかす -->
+      <div class="mission-modal" id="mission-modal" hidden>
+        <form class="big-scroll" id="mission-form">
+          <textarea id="mission-text" maxlength="30" rows="3" placeholder="ミッションを書こう"></textarea>
+          <div class="scroll-buttons">
+            <button type="button" class="btn-cancel" id="mission-cancel">キャンセル</button>
+            <button type="submit" class="btn-add" id="mission-submit">登録</button>
+          </div>
+        </form>
+      </div>
+      <button class="hotspot" data-go="list"    style="left:0%;    top:86.1%; width:33.5%; height:13.9%;" aria-label="バトル"></button>
+      <button class="hotspot" data-go="mission" style="left:33.5%; top:86.1%; width:33.5%; height:13.9%;" aria-label="ミッション"></button>
+      <button class="hotspot" data-go="map"     style="left:66.9%; top:86.1%; width:33.1%; height:13.9%;" aria-label="地図"></button>
+    </section>
+
+    <!-- ② 地図 -->
+    <section class="screen" id="map">
+      <img src="images/map.png" alt="">
+      <!-- 歩いている自分(青い点)。もとの画像の点は灰色でかくして、この点を道にそって動かす -->
+      <span class="dot-cover" style="left:50.4%; top:81.4%; width:7.2%;"></span>
+      <span class="walker" id="walker"></span>
+      <span class="exp-pill">3 EXP</span>
+      <button class="hotspot" data-go="list"    style="left:0%;    top:86.1%; width:33.5%; height:13.9%;" aria-label="バトル"></button>
+      <button class="hotspot" data-go="mission" style="left:33.5%; top:86.1%; width:33.5%; height:13.9%;" aria-label="ミッション"></button>
+      <button class="hotspot" data-go="map"     style="left:66.9%; top:86.1%; width:33.1%; height:13.9%;" aria-label="地図"></button>
+    </section>
+
+    <!-- ③ 近くのプレイヤー一覧 -->
+    <section class="screen" id="list">
+      <img src="images/list.png" alt="">
+      <!-- だれも選んでいないときに「合流する」を灰色にする画像(ボタンの形ぴったり) -->
+      <img src="images/join-gray.png" alt="" class="layer" id="join-gray">
+      <span class="exp-pill">3 EXP</span>
+      <button class="hotspot player" data-player="まこと" style="left:5.06%; top:8.75%; width:90.05%; height:10.35%;" aria-label="まことを選ぶ"></button>
+      <button class="hotspot player" data-player="たけし" style="left:5.06%; top:24.37%; width:90.05%; height:10.07%;" aria-label="たけしを選ぶ"></button>
+      <button class="hotspot player" data-player="ひかる" style="left:5.06%; top:39.42%; width:90.05%; height:9.97%;" aria-label="ひかるを選ぶ"></button>
+      <!-- 合流する:だれも選んでいないときは灰色がかかって押せない -->
+      <button class="hotspot join-btn" data-action="join" style="left:26.04%; top:76.76%; width:50.99%; height:8.18%;" aria-label="合流する"></button>
+      <button class="hotspot" data-go="list"    style="left:0%;    top:86.1%; width:33.5%; height:13.9%;" aria-label="バトル"></button>
+      <button class="hotspot" data-go="mission" style="left:33.5%; top:86.1%; width:33.5%; height:13.9%;" aria-label="ミッション"></button>
+      <button class="hotspot" data-go="map"     style="left:66.9%; top:86.1%; width:33.1%; height:13.9%;" aria-label="地図"></button>
+    </section>
+
+    <!-- ④ ボス情報 -->
+    <section class="screen" id="boss">
+      <img src="images/boss.png" alt="">
+      <span class="exp-pill">3 EXP</span>
+      <button class="hotspot" data-action="start-battle" style="left:26.0%; top:76.7%; width:50.8%; height:8.0%;" aria-label="バトル開始"></button>
+      <button class="hotspot" data-go="list"    style="left:0%;    top:86.1%; width:33.5%; height:13.9%;" aria-label="バトル"></button>
+      <button class="hotspot" data-go="mission" style="left:33.5%; top:86.1%; width:33.5%; height:13.9%;" aria-label="ミッション"></button>
+      <button class="hotspot" data-go="map"     style="left:66.9%; top:86.1%; width:33.1%; height:13.9%;" aria-label="地図"></button>
+    </section>
+
+    <!-- ⑤ あなたのターン
+         ・大きい丸が今行動する人。右の「アタック / ガード / 回復」から選ぶ(実機ではデバイスのモーション)
+         ・攻撃が終わると矢印の向きに順番が入れ替わる。全員が攻撃したらゴーレムの攻撃へ
+         ・HPが30%以下になるとゲージが赤くなり、画面のふちも赤く光る -->
+    <section class="screen" id="turn">
+      <img src="images/turn-bg-3.png" alt="" id="turn-bg">
+      <!-- ゴーレム(背景から切り出して、少し下げて置いている) -->
+      <div class="golem-wrap" style="left:6.1%; top:20.7%; width:85.3%;"><img src="images/golem.png" alt="クリスタルゴーレム" id="golem"></div>
+      <div class="avatars" id="turn-avatars"></div>
+      <!-- 敵のゲージ(上) -->
+      <span class="gauge-label" style="left:1.6%; top:12.9%;">HP</span>
+      <div class="gauge" data-k="boss" style="left:15.1%; top:11.55%; width:78.9%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <!-- 自分のゲージ(下) -->
+      <div class="gauge-area" style="top:86%;"></div>
+      <span class="gauge-label" style="left:5.5%; top:91.7%;">HP</span>
+      <div class="gauge" data-k="hp" style="left:19.3%; top:90.35%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <span class="gauge-label" style="left:5.5%; top:96.1%;">MP</span>
+      <div class="gauge" data-k="mp" style="left:19.3%; top:94.75%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <!-- ガードしたときに仲間をつつむ青いバリア -->
+      <div class="guard-dome" id="guard-dome"></div>
+      <!-- 画面をタップすると、大きい丸の人が台本の順に行動する(アタック / ガード / 回復)
+           実機では、デバイスを振る・かざすなどのモーションで行動が決まるイメージ -->
+      <button class="hotspot" data-action="tap-act" style="left:0; top:0; width:100%; height:100%;" aria-label="行動する"></button>
+    </section>
+
+    <!-- ⑥ コマンド(剣＝攻撃 / 巻物＝回復) ※今のバトルの流れでは使っていない -->
+    <section class="screen" id="command">
+      <img src="images/command.png" alt="">
+      <button class="hotspot" data-go="sword" style="left:20.1%; top:63.0%; width:19.0%; height:9.9%;" aria-label="剣で攻撃"></button>
+      <button class="hotspot" data-action="heal" style="left:50.8%; top:63.0%; width:21.7%; height:9.9%;" aria-label="回復"></button>
+      <button class="hotspot" data-go="list"    style="left:0%;    top:86.1%; width:33.5%; height:13.9%;" aria-label="バトル"></button>
+      <button class="hotspot" data-go="mission" style="left:33.5%; top:86.1%; width:33.5%; height:13.9%;" aria-label="ミッション"></button>
+      <button class="hotspot" data-go="map"     style="left:66.9%; top:86.1%; width:33.1%; height:13.9%;" aria-label="地図"></button>
+    </section>
+
+    <!-- ⑦ 秘密のスポット(横向きの画面)
+         地図で道を歩いている途中、秘密のスポットに来ると振動して表示される。押すと地図に戻って続きから歩く -->
+    <section class="screen" id="sword">
+      <!-- 横向きの画面をそのまま90度回して表示している -->
+      <div class="landscape">
+        <img src="images/sword-land.png" alt="">
+        <h2 class="item-get">銀の剣 GET!</h2>
+      </div>
+      <!-- 押すと地図に戻って、続きから歩く -->
+      <button class="hotspot" data-go="map" style="left:0; top:0; width:100%; height:100%;" aria-label="地図に戻る"></button>
+    </section>
+
+    <!-- ⑧ 結果(白い枠にメッセージ。押すと次へ)。勝ったら WIN!!!、負けたら LOSE... -->
+    <section class="screen" id="result">
+      <img src="images/result-base-3.png" alt="" id="result-bg">
+      <div class="avatars faded" id="result-avatars"></div>
+      <div class="red-flash"></div>
+      <p class="message" id="message" style="left:9.2%; top:33.3%; width:82.6%; height:24.2%;"></p>
+      <!-- 敵のゲージ(上) -->
+      <span class="gauge-label" style="left:1.6%; top:12.9%;">HP</span>
+      <div class="gauge" data-k="boss" style="left:15.1%; top:11.55%; width:78.9%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <!-- 自分のゲージ(下) -->
+      <div class="gauge-area" style="top:87.3%;"></div>
+      <span class="gauge-label" style="left:5.5%; top:91.7%;">HP</span>
+      <div class="gauge" data-k="hp" style="left:19.3%; top:90.35%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <span class="gauge-label" style="left:5.5%; top:96.1%;">MP</span>
+      <div class="gauge" data-k="mp" style="left:19.3%; top:94.75%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      <button class="hotspot" data-action="next" style="left:0; top:0; width:100%; height:100%;" aria-label="つぎへ"></button>
+    </section>
+
+    <!-- ⑨ 1 EXP Get!! (押すと元の画面へ) -->
+    <section class="screen" id="exp-get">
+      <!-- 後ろに地図(勝ったときはバトル画面)をうすく出して、その上に「1 EXP Get!!」を重ねる -->
+      <img src="images/map.png" alt="" class="layer" id="exp-bg">
+      <img src="images/golem.png" alt="" class="exp-golem" id="exp-golem" hidden>
+      <div class="exp-white"></div>
+      <!-- 勝ったときだけ:バトル画面と同じゲージ(最後の値)を出す -->
+      <div class="exp-gauges">
+        <span class="gauge-label" style="left:1.6%; top:12.9%;">HP</span>
+        <div class="gauge" data-k="boss" style="left:15.1%; top:11.55%; width:78.9%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+        <span class="gauge-label" style="left:5.5%; top:91.7%;">HP</span>
+        <div class="gauge" data-k="hp" style="left:19.3%; top:90.35%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+        <span class="gauge-label" style="left:5.5%; top:96.1%;">MP</span>
+        <div class="gauge" data-k="mp" style="left:19.3%; top:94.75%; width:78.8%; height:2.7%;"><i class="lag"></i><i class="fill"></i><b class="num"></b></div>
+      </div>
+      <div class="exp-veil"></div>
+      <img src="images/exp-get-over.png" alt="" class="layer" id="exp-over">
+      <span class="exp-pill">3 EXP</span>
+      <button class="hotspot" data-action="back" style="left:0; top:7%; width:100%; height:79%;" aria-label="とじる"></button>
+    </section>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
