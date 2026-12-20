@@ -374,7 +374,8 @@ body {
 /* ===================== ミッション一覧(大きい巻物) ===================== */
 .scroll.big {
   background-image: url(images/scroll-big.png);
-  padding: 4% 15% 22% 19%;            /* 文字は巻物の紙の部分だけに入れる */
+  padding: 0;
+  -webkit-appearance: none; appearance: none;
   font: 500 3.6cqw/1.45 "Zen Kaku Gothic New", sans-serif;
   color: #2b2b2b;
   letter-spacing: .03em;
@@ -484,3 +485,12 @@ body {
 
 .exp-gauges { display: none; }
 #exp-get.battle .exp-gauges { display: block; }
+
+/* 巻物の文字:巻物(ボタン)を基準に、紙の部分だけに置く(iPhoneのSafariでもずれないように) */
+.scroll.big .t {
+  position: absolute;
+  left: 19%; right: 15%; top: 8%; bottom: 26%;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
