@@ -295,3 +295,192 @@ body {
 .message.win { color: #d9482b; }
 .message.lose { color: #4a5f8a; }
 @keyframes winpop { from { transform: scale(.3); opacity: 0; } }
+
+/* ===================== ミッション登録の巻物 ===================== */
+.mission-modal {
+  position: absolute; left: 0; right: 0; top: 6.9%; bottom: 13.9%;   /* 上のバーと下のメニューの間だけ */
+  display: grid; place-items: center;
+  background: rgba(232, 231, 231, .35);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  z-index: 10;
+  animation: fade .25s;
+}
+.mission-modal[hidden] { display: none; }
+.big-scroll {
+  position: relative;
+  width: 84%;
+  aspect-ratio: 509 / 560;          /* 巻物を少し縦長にのばす */
+  background: url(images/scroll-big.png) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, .18));
+  animation: unroll .45s cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes unroll { from { transform: scaleY(.2) translateY(30%); opacity: 0; } }
+.big-scroll textarea {
+  position: absolute; left: 24%; right: 15%; top: 24%;
+  height: 8.4em;                        /* ちょうど3行ぶん。どの行の下にも線が出る */
+  border: 0; outline: none; resize: none;
+  overflow: hidden;
+  background: repeating-linear-gradient(transparent 0 calc(2.8em - 1.5px), #333 calc(2.8em - 1.5px) 2.8em);
+  background-attachment: local;
+  font: 500 16px/2.8em "Zen Kaku Gothic New", sans-serif;
+  color: #222;
+  text-align: center;
+  padding: 0;
+}
+.big-scroll textarea::placeholder { color: #999; }
+.scroll-buttons {
+  position: absolute; left: 5%; width: 74%; top: 82%; height: 13%;
+  display: flex; align-items: center; justify-content: space-around;
+}
+.scroll-buttons button {
+  font: 500 4.2cqw/1 "Zen Kaku Gothic New", sans-serif;
+  letter-spacing: .12em;
+  padding: 1.8cqw 3.6cqw;
+  min-height: 44px;
+  background: #fff;
+  border: 2px solid;
+  cursor: pointer;
+  transition: transform .1s;
+}
+.scroll-buttons button:active { transform: scale(.95); }
+.btn-cancel { color: #2b4fae; border-color: #2b4fae; }
+.btn-add { color: #e0304f; border-color: #e0304f; padding-inline: 6cqw !important; }
+
+/* ===================== 秘密のスポット(横向き) ===================== */
+.landscape {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 192.2cqw;            /* スマホの高さ(553×1063 の比率) */
+  height: 100cqw;             /* スマホの幅 */
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.landscape img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.item-get {
+  position: absolute; left: 0; right: 0; top: 6%;
+  margin: 0;
+  text-align: center;
+  font: 600 13cqw/1.1 "Klee One", "Zen Maru Gothic", sans-serif;
+  letter-spacing: .04em;
+  color: #111;
+  animation: itempop .6s .15s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes itempop { from { transform: scale(.4); opacity: 0; } }
+
+/* ===================== EXP画面の後ろの地図 ===================== */
+.screen > img.layer { position: absolute; inset: 0; }
+.exp-veil { position: absolute; inset: 0; background: rgba(232, 231, 231, .75); }
+
+/* ===================== ミッション一覧(大きい巻物) ===================== */
+.scroll.big {
+  background-image: url(images/scroll-big.png);
+  padding: 4% 15% 22% 19%;            /* 文字は巻物の紙の部分だけに入れる */
+  font: 500 3.6cqw/1.45 "Zen Kaku Gothic New", sans-serif;
+  color: #2b2b2b;
+  letter-spacing: .03em;
+  word-break: auto-phrase;             /* 日本語を文節で改行(対応ブラウザのみ) */
+  transition: transform .15s;
+  filter: drop-shadow(0 .6cqw .8cqw rgba(0, 0, 0, .12));
+}
+.scroll.big:active { transform: scale(.96); }
+.scroll.plus-card { background-image: url(images/plus-big.png); }
+.scroll.new { animation: unroll .45s cubic-bezier(.2, 1.3, .4, 1); }
+
+/* 合流する:灰色は画像で出すので、ボタン自体には色をつけない */
+.join-btn.disabled { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ===================== コマンド(アタック・ガード・回復) ===================== */
+.commands {
+  position: absolute; right: 3.5%; top: 56.5%;
+  width: 17%;
+  display: flex; flex-direction: column; gap: 1.6cqw;
+  z-index: 3;
+  transition: opacity .2s;
+}
+.commands.busy { opacity: .45; pointer-events: none; }   /* 演出中は押せない */
+.cmd {
+  position: relative;
+  width: 100%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2.5px solid #231815;
+  background: radial-gradient(circle at 35% 30%, #fff, #f1ece2 75%);
+  box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, .25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .3cqw;
+  font-family: "Zen Maru Gothic", sans-serif;
+  color: #231815;
+  cursor: pointer;
+  transition: transform .1s, filter .2s, opacity .2s;
+}
+.cmd svg { width: 48%; }
+.cmd span { font-size: 2.7cqw; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+.cmd small { position: absolute; bottom: -1.2cqw; padding: .3cqw 1.2cqw; border-radius: 99px; background: #1a9ee0; color: #fff; font-size: 2.1cqw; font-weight: 700; line-height: 1.2; }
+.cmd:active { transform: scale(.9); }
+.cmd:disabled { filter: grayscale(1); opacity: .5; cursor: default; }
+
+/* ガードのバリア */
+.guard-dome {
+  position: absolute; left: 2%; top: 63%; width: 68%; height: 22%;
+  border-radius: 50% 50% 12% 12% / 70% 70% 12% 12%;
+  background: radial-gradient(ellipse at 50% 80%, rgba(120, 200, 255, .05), rgba(90, 170, 255, .35));
+  border: 2px solid rgba(160, 220, 255, .9);
+  box-shadow: 0 0 4cqw rgba(110, 190, 255, .7), inset 0 0 4cqw rgba(255, 255, 255, .6);
+  opacity: 0; transform: scale(.8);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.guard-dome.on { opacity: 1; transform: scale(1); animation: dome 1.6s ease-in-out infinite; }
+@keyframes dome { 50% { box-shadow: 0 0 6cqw rgba(110, 190, 255, .95), inset 0 0 5cqw rgba(255, 255, 255, .8); } }
+.damage.guard { color: #eef8ff; text-shadow: 0 .4cqw 0 #2b6fd6, 0 -.3cqw 0 #2b6fd6, .4cqw 0 0 #2b6fd6, -.4cqw 0 0 #2b6fd6, 0 1.2cqw 2cqw rgba(0,0,0,.35); top: 58%; font-size: 10cqw; }
+.damage.guard small { color: #2b6fd6; }
+/* みんなでアタック */
+.damage.combo { font-size: 16cqw; top: 26%; color: #fff3a8; }
+.combo-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 220, .9), transparent 60%); pointer-events: none; animation: comboflash .7s forwards; z-index: 4; }
+@keyframes comboflash { from { opacity: 1; } to { opacity: 0; } }
+.damage.heal { color: #eaffea; text-shadow: 0 .4cqw 0 #2e9e4f, 0 -.3cqw 0 #2e9e4f, .4cqw 0 0 #2e9e4f, -.4cqw 0 0 #2e9e4f, 0 1.2cqw 2cqw rgba(0,0,0,.35); top: 58%; }
+.damage.heal small { color: #2e9e4f; }
+/* 回復のキラキラ */
+.sparkle {
+  position: absolute; width: 2.4cqw; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(#fff, #9dffb4 60%, transparent 70%);
+  pointer-events: none; z-index: 4;
+  animation: sparkle 1s ease-out forwards;
+}
+@keyframes sparkle { from { transform: translateY(0) scale(.4); opacity: 1; } to { transform: translateY(-18cqw) scale(1.2); opacity: 0; } }
+
+/* 「みんなでアタックしよう！」のかけ声 */
+.call {
+  position: absolute; left: 50%; top: 44%;
+  transform: translate(-50%, -50%);
+  width: 82%;
+  padding: 7cqw 4cqw;
+  border-radius: 6cqw;                     /* 結果画面・EXPと同じ角の丸い四角の枠 */
+  background: #fff;
+  border: 2.5px solid #b5683c;
+  box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, .25);
+  text-align: center;
+  color: #d9482b;
+  font: 700 6.4cqw/1.3 "Zen Maru Gothic", sans-serif;
+  letter-spacing: .06em;
+  animation: call 1.3s ease-out forwards;
+  pointer-events: none;
+  z-index: 6;
+}
+@keyframes call {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  18% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 勝ったときのEXP画面:後ろにバトル画面を出す */
+.screen > img.exp-golem { position: absolute; left: 6.1%; top: 20.7%; width: 85.3%; height: auto; pointer-events: none; }
+.exp-white { position: absolute; left: 0; right: 0; top: 86%; bottom: 0; background: #fff; display: none; }
+#exp-get.battle .exp-white { display: block; }
+.exp-golem[hidden] { display: none; }
+#exp-get.battle .exp-veil { background: rgba(255, 255, 255, .45); }
+#exp-get.battle .exp-pill { display: none; }
+
+.exp-gauges { display: none; }
+#exp-get.battle .exp-gauges { display: block; }
