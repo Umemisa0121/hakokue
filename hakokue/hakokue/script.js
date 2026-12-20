@@ -96,7 +96,10 @@ function drawMissions() {
   missions.forEach((m, i) => {
     const b = document.createElement("button");
     b.className = "scroll big" + (i === justAdded ? " new" : "");
-    b.textContent = m.title;
+    const t = document.createElement("span");  // 文字は span に入れて、紙の部分に置く
+    t.className = "t";
+    t.textContent = m.title;
+    b.appendChild(t);
     place(b, SLOTS[i]);
     b.onclick = () => openMissionForm(i);   // 押すと編集
     box.appendChild(b);
